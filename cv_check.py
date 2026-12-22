@@ -25,12 +25,19 @@ SECTIONS = {
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 PHONE = re.compile(r"\+?\(?\d[\d ()/.-]{6,}\d")
 SPACED = re.compile(r"(?<!\S)(?:[^\W\d_] ){4,}[^\W\d_](?!\S)")
+NOT_A_HEADING = re.compile(r"\d|[.,;!?]$|\b(in|with|of|for|my|years?|eves|evek|jahre|mit)\b")
 JUMPS = 4       # how often the text may jump back up a page before it looks shuffled; two columns need one or two
 
 
 def plain(text: str) -> str:
     text = unicodedata.normalize("NFKD", text.replace("\u00ad", ""))
     return " ".join("".join(c for c in text if not unicodedata.combining(c)).lower().split())
+
+
+def headings(text: str) -> list[str]:
+    """Lines that can be a heading: up to four words and no sentence. "Skills: Premiere, Resolve" counts as "Skills"."""
+    lines = (plain(line).split(":")[0].strip(" -|*\u2022") for line in text.splitlines())
+    return [line for line in lines if line and len(line.split()) <= 4 and not NOT_A_HEADING.search(line)]
 
 
 def fonts(page) -> dict:
@@ -110,9 +117,10 @@ def check(path, keywords=(), max_pages=2) -> tuple[list, str]:
 
     say(*(("OK", "email address found") if EMAIL.search(text) else ("FAIL", "no email address in the text")))
     say(*(("OK", "phone number found") if PHONE.search(text) else ("WARN", "no phone number in the text")))
+    lines = headings(text)
     for name, words in SECTIONS.items():
-        found = any(w in low for w in words)
-        say("OK" if found else "WARN", f"{name} section {'found' if found else 'not recognised, use a common heading'}")
+        found = any(w in line for line in lines for w in words)
+        say("OK" if found else "WARN", f"{name} section {'found' if found else 'not recognised, put a common heading on its own line'}")
 
     missing = [k for k in keywords if not re.search(rf"(?<!\w){re.escape(plain(k))}(?!\w)", low)]
     if missing:

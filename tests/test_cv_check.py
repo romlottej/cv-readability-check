@@ -81,3 +81,16 @@ def test_not_a_pdf(tmp_path, content):
 def test_hungarian_headings(tmp_path):
     lines = GOOD[:3] + ["Szakmai tapasztalat", "Tanulmányok", "Készségek"]
     assert not levels(check(make(tmp_path / "a.pdf", lines)), "not recognised")
+
+
+@pytest.mark.parametrize("line,found", [
+    ("Work experience", True), ("SZAKMAI TAPASZTALAT", True), ("Berufserfahrung", True), ("Experience: Example Films", True),
+    ("10 years experience", False), ("Experience in sales", False), ("I have a lot of experience with cameras", False), ("tapasztalat.", False)])
+def test_a_section_needs_a_heading(tmp_path, line, found):
+    from cv_check import SECTIONS, headings
+    assert any(w in h for h in headings(line) for w in SECTIONS["experience"]) == found
+
+
+def test_the_word_in_a_sentence_is_no_section(tmp_path):
+    lines = [x for x in GOOD if x != "Experience"] + ["Ten years of experience in film"]
+    assert levels(check(make(tmp_path / "a.pdf", lines)), "experience section") == {"WARN"}

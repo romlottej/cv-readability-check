@@ -32,7 +32,7 @@ Python 3.10 or newer, and one package:
 | Are the fonts real text? | Some programs draw letters as pictures (Type 3 fonts) |
 | Are letters spaced apart? | "E X P E R I E N C E" is ten words for a program |
 | Does the text run in order? | Design programs can store text boxes in any order |
-| Email, phone, usual headings | Software looks for these first. It knows English, Hungarian and German headings |
+| Email, phone, usual headings | Software looks for these first. It knows English, Hungarian and German headings, and they need their own line: "10 years experience" in a sentence does not count |
 | Keywords | Whole words from the job ad, in any case, with or without accents |
 
 `--text what_they_see.txt` saves the text itself. Read it once from top to bottom, because that shows more than any check.
